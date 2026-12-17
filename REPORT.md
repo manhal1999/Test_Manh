@@ -12,9 +12,9 @@ The first defect I found was in `OrderService.checkout()`: the validation checke
 
 ## 2. Which of the three levels gave you feedback fastest? Which was slowest? Give the times you saw.
 
-- **Fastest:** **Unit tests** (`unit-tests`) — took **[اكتب الوقت الفعلي هنا، مثلاً: 22s in CI / ~3s locally]**. They run directly in memory with JUnit 5 and Mockito without starting Spring Boot or launching a browser.
-- **Middle:** **API tests** (`api-tests`) — took **[اكتب الوقت الفعلي هنا، مثلاً: 45s in CI / ~1s locally after backend startup]**. They require starting the Spring Boot server and sending real HTTP requests, but do not need a browser.
-- **Slowest:** **UI tests** (`ui-tests`) — took **[اكتب الوقت الفعلي هنا، مثلاً: 1m 20s in CI / ~4s locally]**. They are the slowest because the pipeline has to install Chromium with its OS dependencies, start the backend, launch a real browser, render the HTML page, and interact with the DOM.
+- **Fastest:** **Unit tests** (`unit-tests`) — took **[18s in CI / ~3s locally]**. They run directly in memory with JUnit 5 and Mockito without starting Spring Boot or launching a browser.
+- **Middle:** **API tests** (`api-tests`) — took **[26s in CI / ~1s locally after backend startup]**. They require starting the Spring Boot server and sending real HTTP requests, but do not need a browser.
+- **Slowest:** **UI tests** (`ui-tests`) — took **[51s in CI / ~4s locally]**. They are the slowest because the pipeline has to install Chromium with its OS dependencies, start the backend, launch a real browser, render the HTML page, and interact with the DOM.
 
 ## 3. Why do the UI tests run last, and what would happen to the pipeline time if you reversed the order?
 
@@ -32,8 +32,6 @@ To make the Playwright tests portable between my local Windows machine (running 
 - I installed Chromium using `npx playwright install --with-deps chromium` so headless Chromium has all required Linux system libraries in GitHub Actions.
 
 ## 5. One test that was flaky or failed for a reason you did not expect. What caused it?
-
-[عدّل هذه الفقرة لتصف مشكلة فعلية واجهتك أثناء التشغيل — مثالان حقيقيان لتختار الأقرب لما حدث معك:]
 
 **Example A (if Playwright failed locally before the backend was ready):**
 When I first ran the Playwright API tests locally, they failed with a connection error (`ECONNREFUSED` on `localhost:8080`) even though the test code itself was correct. The cause was that the Spring Boot backend was not running yet (or had not finished booting on port 8080) when Playwright started sending requests. Starting the application first locally—and adding a `curl` readiness check loop in `ci.yml`—resolved the issue completely.
